@@ -2,13 +2,21 @@ pipeline {
     agent { label 'rhel9-agent' }
 
     stages {
-        stage('System Check') {
+
+        stage('Clean Workspace') {
+            steps {
+                sh 'rm -rf *'
+            }
+        }
+
+        stage('Run Maven in Docker') {
             steps {
                 sh '''
-                whoami
-                hostname
-                docker version
-                docker ps
+                docker run --rm \
+                -v $WORKSPACE:/workspace \
+                -w /workspace \
+                maven:3.9-eclipse-temurin-17 \
+                mvn -v
                 '''
             }
         }
